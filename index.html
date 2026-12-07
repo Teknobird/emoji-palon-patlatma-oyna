@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="tr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Emoji Balon Patlat - Teknobird</title>
+<title>Emoji Balon Patlat</title>
 <style>
 :root{--bg:#1b1240;--bg2:#2d1b69;--fg:#fff;--mut:#b9b0e6;--chip:rgba(255,255,255,.13);--acc:#ff5fa2;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1b1240;--bg2:#2d1b69;--fg:#fff;--mut:#b9b0e6}}
@@ -21,7 +21,6 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .ov h1{margin:0;font-size:clamp(28px,8vw,48px);background:linear-gradient(90deg,#ffd93d,#ff5fa2,#9b5de5);-webkit-background-clip:text;background-clip:text;color:transparent}
 .ov p{margin:0;color:var(--mut);font-size:18px}
 .ov button{margin-top:8px;border:0;border-radius:999px;padding:12px 28px;font-size:18px;font-weight:700;color:#fff;background:linear-gradient(90deg,#ff5fa2,#9b5de5);cursor:pointer;box-shadow:0 6px 20px rgba(255,95,162,.4)}
-.brand-ov{margin-top:14px;opacity:.65;pointer-events:none}
 .pop{animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
 @keyframes pop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
 </style></head>
@@ -37,41 +36,18 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 <div id="stage">
   <canvas id="cv"></canvas>
   <div class="ov" id="ovLvl"><h1 class="pop">🎉 Seviye Atladın! 🎉</h1><p id="lvTxt"></p></div>
-  <div class="ov" id="ovEnd"><h1 class="pop">Oyun Bitti</h1><p id="endTxt"></p><p id="endBest"></p><button id="again">Tekrar Oyna</button><div class="brand-ov" id="brandEnd"></div></div>
-  <div class="ov on" id="ovStart"><h1 class="pop">Emoji Balon Patlat</h1><p>Nişan al, fırlat, 3 aynı emojiyi eşleştir!<br>Swap: balona dokun / Space</p><button id="go">Başla</button><div class="brand-ov" id="brandStart"></div></div>
+  <div class="ov" id="ovEnd"><h1 class="pop">Oyun Bitti</h1><p id="endTxt"></p><p id="endBest"></p><button id="again">Tekrar Oyna</button></div>
+  <div class="ov on" id="ovStart"><h1 class="pop">Emoji Balon Patlat</h1><p>Nişan al, fırlat, 3 aynı emojiyi eşleştir!<br>Swap: balona dokun / Space</p><button id="go">Başla</button></div>
 </div>
 <script>
 (()=>{
-/* ---------- Teknobird Logo (Inline SVG) ---------- */
-const makeLogoSvg=(mono=false)=>{
-  const red=mono?'#ffffff':'#e62e2d';
-  const lensRim=mono?'rgba(255,255,255,.55)':'#7b7f85';
-  const lensCore=mono?'rgba(255,255,255,.35)':'#1c1e22';
-  const dot=mono?'rgba(255,255,255,.85)':'#ffffff';
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 530 120" width="135" height="31">
-    <text x="4" y="106" font-family="Arial,Helvetica,sans-serif" font-weight="900" font-size="78" letter-spacing="1.5" fill="${red}">TEKN</text>
-    <path d="M244 62 C258 36, 305 20, 362 8 C332 30, 312 46, 304 58 Z" fill="${red}"/>
-    <circle cx="276" cy="76" r="36" fill="none" stroke="${red}" stroke-width="14"/>
-    <circle cx="276" cy="76" r="19" fill="${lensRim}"/>
-    <circle cx="276" cy="76" r="15.5" fill="${lensCore}"/>
-    <circle cx="270.5" cy="78" r="2.7" fill="${dot}"/>
-    <circle cx="282" cy="73.5" r="1.8" fill="${dot}"/>
-    <text x="322" y="106" font-family="'Segoe UI',Arial,Helvetica,sans-serif" font-weight="300" font-size="78" letter-spacing="3" fill="${red}">BİRD</text>
-  </svg>`;
-};
-$('brandStart').innerHTML=makeLogoSvg(false);
-$('brandEnd').innerHTML=makeLogoSvg(false);
-const logoImg=new Image();
-logoImg.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(makeLogoSvg(true));
-
 const EM=['🍓','🍋','🍇','🍏','🫐','🍊','🍒','🍉'],COL=['#ff3d3d','#ffd21f','#a24bff','#3ed13e','#2f7bff','#ff8a1f','#ff4fb0','#17c9c0'];
-const H=700,R=20,RH=R*1.7320508,SY=630,LINE=555,SPD=950,NY=SY+15;
-let COLS=11,W=COLS*2*R,SX=W/2,NX=SX-95;
+const W=440,H=700,R=20,COLS=11,RH=R*1.7320508,SX=W/2,SY=630,LINE=555,SPD=950;
 const $=id=>document.getElementById(id),cv=$('cv'),ctx=cv.getContext('2d');
 let grid=[],par=0,level=1,score=0,best=0,state='menu',miss=0,combo=0,cur,next,ball=null,aim={dx:0,dy:-1},showAim=false,pdown=false,swapHit=false;
 let specialIn=9,pops=[],parts=[],texts=[],falls=[],rings=[],shake=0,sound=true,sc=1,ox=0,oy=0,dpr=1,cw=0,ch=0,time=0;
 try{best=+localStorage.getItem('ebp_best')||0}catch(e){}
-const interval=()=>(COLS>14?[7,6,5,4]:[6,5,4,3])[Math.min(level-1,3)],nTypes=()=>Math.min(8,3+level);
+const interval=()=>[6,5,4,3][Math.min(level-1,3)],nTypes=()=>Math.min(8,3+level);
 const off=r=>(r+par)&1,rowLen=r=>COLS-off(r),cx=(r,c)=>R+c*2*R+off(r)*R,cy=r=>R+r*RH;
 const rnd=n=>Math.floor(Math.random()*n);
 
@@ -101,6 +77,15 @@ g.save();g.translate(m*.66,m*.4);g.rotate(-.6);const h=g.createLinearGradient(0,
 g.fillStyle='rgba(255,255,255,.7)';g.beginPath();g.arc(m*1.42,m*1.55,r*.07,0,7);g.fill();g.restore();
 g.lineWidth=2.5;g.strokeStyle='rgba(0,0,0,.28)';g.beginPath();g.arc(m,m,r-1,0,7);g.stroke();return c}
 function spr(e,sp){const k=sp||e;if(!cache[k])cache[k]=glossy(e,sp);return cache[k]}
+function sprOld(e,sp){const k=sp||e;if(cache[k])return cache[k];const S=128,c=document.createElement('canvas');c.width=c.height=S;const g=c.getContext('2d'),m=S/2;
+let col=sp==='bomb'?'#333':sp==='rainbow'?'#fff':COL[EM.indexOf(e)];
+let gr=g.createRadialGradient(m*.7,m*.6,4,m,m,m);
+if(sp==='rainbow'){let cg=g.createLinearGradient(0,0,S,S);['#ff4d6d','#ffd93d','#7bd93f','#4d7cff','#9b5de5'].forEach((q,i)=>cg.addColorStop(i/4,q));gr=cg}
+else{gr=g.createRadialGradient(m,m,m*.3,m,m,m);gr.addColorStop(0,tint(col,.85));gr.addColorStop(.66,tint(col,.78));gr.addColorStop(.86,col);gr.addColorStop(1,shade(col))}
+g.beginPath();g.arc(m,m,m-3,0,7);g.fillStyle=gr;g.fill();g.lineWidth=3;g.strokeStyle='rgba(255,255,255,.75)';g.stroke();if(sp==='rainbow'){g.beginPath();g.arc(m,m,m*.72,0,7);g.fillStyle='#fff';g.fill()}
+g.fillStyle='rgba(255,255,255,.25)';g.beginPath();g.ellipse(m*.72,m*.55,m*.35,m*.2,-.6,0,7);g.fill();
+g.font=`${S*.74}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;g.textAlign='center';g.textBaseline='middle';g.filter='saturate(1.5) contrast(1.08)';g.shadowColor='rgba(0,0,0,.5)';g.shadowBlur=6;g.shadowOffsetY=3;
+g.fillText(sp==='bomb'?'💣':sp==='rainbow'?'🌈':e,m,m+S*.04);return cache[k]=c}
 function tint(h,k){const n=parseInt(h.slice(1),16),f=v=>Math.round(v+(255-v)*k);return`rgb(${f(n>>16)},${f(n>>8&255)},${f(n&255)})`}function shade(h){const n=parseInt(h.slice(1),16);return`rgb(${(n>>16)*.55|0},${(n>>8&255)*.55|0},${(n&255)*.55|0})`}
 const drawB=(x,y,b,s=1)=>{const r=R*s+1;ctx.drawImage(spr(b.e,b.sp),x-r,y-r,r*2,r*2)};
 
@@ -155,7 +140,7 @@ if(count()===0){levelUp();return}
 if(miss>=interval()){addRow();miss=0}
 if(lost()){gameOver();return}
 cur=next;fix(cur);next=newBall();hud()}
-function levelUp(){state='levelup';score+=level*100;sfx.level();for(let i=0;i<5;i++)setTimeout(()=>burst(60+Math.random()*(W-120),200+Math.random()*200,COL[rnd(8)],24,400),i*150);
+function levelUp(){state='levelup';score+=level*100;sfx.level();for(let i=0;i<5;i++)setTimeout(()=>burst(60+Math.random()*320,200+Math.random()*200,COL[rnd(8)],24,400),i*150);
 $('lvTxt').textContent='Seviye '+(level+1)+' başlıyor — +'+level*100+' bonus';$('ovLvl').classList.add('on');hud();
 setTimeout(()=>{level++;$('ovLvl').classList.remove('on');startLevel()},2000)}
 function gameOver(){state='over';sfx.over();$('endTxt').textContent='Seviye '+level+' · Skor '+score;$('endBest').textContent='En yüksek skor: '+best;$('ovEnd').classList.add('on');hud()}
@@ -165,7 +150,7 @@ function hud(){$('lv').textContent=level;{const e=$('sc');if(e.textContent!=scor
 /* ---------- Input ---------- */
 function world(e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left-ox)/sc,y:(e.clientY-r.top-oy)/sc}}
 function setAim(p){let dx=p.x-SX,dy=p.y-SY;if(dy>-40)dy=-40;const l=Math.hypot(dx,dy);aim={dx:dx/l,dy:dy/l}}
-const near=p=>Math.hypot(p.x-SX,p.y-SY)<R+10||Math.hypot(p.x-NX,p.y-NY)<R+10;
+const NX=SX-95,NY=SY+15,near=p=>Math.hypot(p.x-SX,p.y-SY)<R+10||Math.hypot(p.x-NX,p.y-NY)<R+10;
 cv.addEventListener('pointerdown',e=>{ac();if(state!=='play')return;const p=world(e);pdown=true;swapHit=near(p);showAim=true;if(!swapHit)setAim(p);try{cv.setPointerCapture(e.pointerId)}catch(x){}});
 cv.addEventListener('pointermove',e=>{const p=world(e);if(e.pointerType==='mouse'){showAim=true}if((pdown||e.pointerType==='mouse')&&!swapHit)setAim(p)});
 cv.addEventListener('pointerup',e=>{if(!pdown)return;pdown=false;const p=world(e);if(e.pointerType!=='mouse')showAim=false;if(swapHit){swapHit=false;if(near(p))swap();return}setAim(p);fire()});
@@ -175,25 +160,9 @@ $('snd').onclick=()=>{sound=!sound;$('snd').textContent=sound?'🔊':'🔇';ac()
 $('again').onclick=()=>{ac();restart()};$('go').onclick=()=>{ac();restart()};
 
 /* ---------- Render ---------- */
-function resize(){
-  dpr=Math.min(2,devicePixelRatio||1);
-  const r=cv.parentElement.getBoundingClientRect();
-  cw=r.width;ch=r.height;
-  cv.width=cw*dpr;cv.height=ch*dpr;
-  if(cw>0&&ch>0&&state==='menu'){
-    const targetW=H*(cw/ch);
-    const newCols=Math.max(11,Math.min(25,Math.round(targetW/(2*R))));
-    if(newCols!==COLS){
-      COLS=newCols;W=COLS*2*R;SX=W/2;NX=SX-95;
-      grid=[Array.from({length:COLS},(_,i)=>({e:EM[i%8]})),Array.from({length:COLS-1},(_,i)=>({e:EM[(i+3)%8]}))];
-    }
-  }
-  sc=Math.min(cw/W,ch/H);
-  ox=(cw-W*sc)/2;
-  oy=(ch-H*sc)/2;
-}
+function resize(){dpr=Math.min(2,devicePixelRatio||1);const r=cv.parentElement.getBoundingClientRect();cw=r.width;ch=r.height;cv.width=cw*dpr;cv.height=ch*dpr;sc=Math.min(cw/W,ch/H);ox=(cw-W*sc)/2;oy=(ch-H*sc)/2}
 addEventListener('resize',resize);new ResizeObserver(resize).observe(cv.parentElement);
-function trajectory(){let x=SX,y=SY,vx=aim.dx,vy=aim.dy,d=0,acc=0;ctx.fillStyle='#fff';
+function trajectory(){const bs=[];let x=SX,y=SY,vx=aim.dx,vy=aim.dy,d=0,acc=0;ctx.fillStyle='#fff';
 for(let i=0;i<420;i++){x+=vx*5;y+=vy*5;if(x<R){x=R;vx=-vx}else if(x>W-R){x=W-R;vx=-vx}
 if(y<=R||hit(x,y))break;acc+=5;if(acc>=22){acc=0;d++;ctx.globalAlpha=Math.max(.15,1-d/38);ctx.beginPath();ctx.arc(x,y,3,0,7);ctx.fill()}}
 ctx.globalAlpha=.6;ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,R-2,0,7);ctx.stroke();ctx.globalAlpha=1}
@@ -206,16 +175,6 @@ ctx.setTransform(dpr*sc,0,0,dpr*sc,dpr*(ox+sx*sc),dpr*(oy+sy*sc));
 {const bg=ctx.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#1f86e8');bg.addColorStop(.7,'#52c6ff');bg.addColorStop(1,'#2aa8ee');ctx.fillStyle=bg;ctx.beginPath();ctx.roundRect(0,0,W,H,16);ctx.fill()}
 ctx.strokeStyle='rgba(255,255,255,.7)';ctx.lineWidth=4;ctx.stroke();
 ctx.setLineDash([10,8]);ctx.strokeStyle='rgba(255,80,120,.7)';ctx.beginPath();ctx.moveTo(0,LINE);ctx.lineTo(W,LINE);ctx.stroke();ctx.setLineDash([]);
-
-/* Subtle Teknobird watermark in bottom-right corner */
-if(logoImg.complete&&logoImg.naturalWidth){
-  ctx.save();
-  ctx.globalAlpha=0.32;
-  const lw=115,lh=lw*(logoImg.naturalHeight/logoImg.naturalWidth);
-  ctx.drawImage(logoImg,W-lw-14,H-lh-12,lw,lh);
-  ctx.restore();
-}
-
 for(let r=0;r<grid.length;r++)for(let c=0;c<grid[r].length;c++){const b=grid[r][c];if(b)drawB(cx(r,c),cy(r),b)}
 if(state==='play'&&!ball&&cur&&showAim)trajectory();
 /* shooter */
